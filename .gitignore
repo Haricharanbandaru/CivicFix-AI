@@ -1,0 +1,44 @@
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment variables & secrets
+.env
+.env.local
+*.key
+*.pem
+
+# IDE & Editor folders
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating System cache
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local SQLite runtime database
+# Note: CivicFix AI automatically initializes and seeds demo data on startup if empty
+civicfix.db
+
+# Temporary uploads during image analysis
+static/uploads/temp_*
+
+# Logs
+*.log
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.db
+instance/

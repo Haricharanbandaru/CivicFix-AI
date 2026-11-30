@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}Report a Civic Hazard — CivicFix AI Bangalore{% endblock %}
+
+{% block content %}
+<section style="padding: 3rem 0 4.5rem;">
+  <div class="container" style="max-width: 1040px;">
+
+    <!-- Page Header -->
+    <div style="margin-bottom: 2.25rem;">
+      <div class="badge badge-low" style="margin-bottom: 0.5rem;">Citizen Reporting Portal</div>
+      <h1>Report Infrastructure Hazard</h1>
+      <p style="margin-top: 0.25rem; font-size: 1.05rem;">
+        Upload photo evidence, let AI categorize and gauge severity, and pinpoint the exact street location on the Bangalore map.
+      </p>
+    </div>
+
+    <!-- Main Report Form Card -->
+    <form id="reportIssueForm" enctype="multipart/form-data">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;" class="form-row-2">
+
+        <!-- Left Column: Image Upload & AI Vision Scanner -->
+        <div>
+          <div class="glass-card" style="height: 100%;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <h3 style="font-size: 1.15rem;">1. Photo Evidence</h3>
+              <span class="badge badge-medium">Step 1</span>
+            </div>
+
+            <!-- Upload Dropzone -->
+            <div id="imageDropzone" class="dropzone-container">
+              <input type="file" id="imageInput" name="image" accept="image/*" style="display: none;" required>
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <div class="dropzone-text-primary">Click to upload or drag &amp; drop photo</div>
+              <div class="dropzone-text-secondary">PNG, JPG, JPEG up to 10MB</div>
+            </div>
+
+            <!-- Image Preview Box with Futuristic Hologram Scan Line -->
+            <div id="imagePreviewContainer" class="preview-container">
+              <img id="imagePreview" class="preview-image" src="" alt="Defect Preview">
+              <div id="scannerOverlay" class="scanner-overlay">
+                <div class="scanner-line"></div>
+              </div>
+            </div>
+
+            <!-- AI Scan Trigger Action -->
+            <div style="margin-top: 1.25rem;">
+              <button type="button" id="btnAnalyzeAI" class="btn btn-outline-cyan" style="width: 100%; display: none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+                </svg>
+                <span>Analyze Hazard with AI Vision</span>
+              </button>
+            </div>
+
+            <!-- AI Analysis Diagnostic Result Box -->
+            <div id="aiResultBox" style="display: none; margin-top: 1.25rem;" class="ai-scan-banner">
+              <div>
+                <div class="ai-badge-pulse">
+                  <span class="ai-radar-icon"></span>
+                  <span id="aiEngineLabel">AI Diagnostic Complete</span>
+                </div>
+                <div style="font-size: 0.8rem; color: #fff; margin-top: 0.35rem;" id="aiSummaryPreview">
+                  Analyzing defect characteristics...
+                </div>
+                <div style="font-size: 0.72rem; color: var(--cyan-400); margin-top: 0.3rem;" id="aiConfidenceBadge">
+                  Confidence: 94%
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Issue Details & Auto-Categorization -->
+        <div>
+          <div class="glass-card" style="height: 100%;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <h3 style="font-size: 1.15rem;">2. Issue Classification</h3>
+              <span class="badge badge-medium">Step 2</span>
+            </div>
+
+            <!-- Title -->
+            <div class="form-group">
+              <label class="form-label" for="issueTitle">
+                <span>Issue Title</span>
+                <span class="label-hint">AI Auto-fills</span>
+              </label>
+              <input type="text" id="issueTitle" name="title" class="form-input" placeholder="e.g. Deep Pothole near Metro Pillar" required>
+            </div>
+
+            <!-- Category & Severity Grid -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label" for="issueCategory">Category</label>
+                <select id="issueCategory" name="category" class="form-select" required>
+                  <option value="Road Hazards">Road Hazards (Pothole/Crater)</option>
+                  <option value="Water & Drainage">Water &amp; Drainage (Burst Pipe/Sewage)</option>
+                  <option value="Street Lighting">Street Lighting (Outage/Wiring)</option>
+                  <option value="Solid Waste Management">Solid Waste (Garbage Dump)</option>
+                  <option value="Pedestrian Infrastructure">Pedestrian (Broken Footpath)</option>
+                  <option value="Traffic & Signage">Traffic &amp; Signage (Broken Signal)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="issueSeverity">Urgency / Severity</label>
+                <select id="issueSeverity" name="severity" class="form-select" required>
+                  <option value="Low">Low (Minor Inconvenience)</option>
+                  <option value="Medium" selected>Medium (Standard Maintenance)</option>
+                  <option value="High">High (Accident Hazard)</option>
+                  <option value="Critical">Critical (Immediate Danger)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Target Department -->
+            <div class="form-group">
+              <label class="form-label" for="issueDepartment">
+                <span>Designated Municipal Wing</span>
+                <span class="label-hint">Auto-routed</span>
+              </label>
+              <input type="text" id="issueDepartment" name="department" class="form-input" value="BBMP Road Infrastructure & Stormwater" readonly style="background: rgba(8, 14, 27, 0.9); color: var(--cyan-400);">
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+              <label class="form-label" for="issueDescription">
+                <span>Detailed Description</span>
+                <span class="label-hint">Include safety impacts</span>
+              </label>
+              <textarea id="issueDescription" name="description" class="form-textarea" placeholder="Describe the hazard, dimensions, and risks to vehicles or pedestrians..." required></textarea>
+            </div>
+
+            <!-- Hidden AI fields -->
+            <input type="hidden" id="aiAnalyzed" name="ai_analyzed" value="0">
+            <input type="hidden" id="aiDetectedCategory" name="ai_detected_category" value="">
+            <input type="hidden" id="aiConfidence" name="ai_confidence" value="0">
+            <input type="hidden" id="aiSummary" name="ai_summary" value="">
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Width Bottom Section: Geospatial Location Picker -->
+      <div class="glass-card" style="margin-top: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+          <div>
+            <h3 style="font-size: 1.15rem;">3. Pinpoint Street Location (Bangalore)</h3>
+            <p style="font-size: 0.85rem; margin-top: 0.2rem;">
+              Click on the map or drag the glowing pin to indicate the exact defect coordinates.
+            </p>
+          </div>
+
+          <!-- Quick Location Shortcuts -->
+          <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center;">
+            <span style="font-size: 0.75rem; color: var(--text-muted); margin-right: 0.25rem;">Quick Wards:</span>
+            <button type="button" class="btn btn-secondary btn-sm loc-shortcut-btn" data-lat="12.9719" data-lng="77.6412" data-addr="100 Feet Rd, Indiranagar">Indiranagar</button>
+            <button type="button" class="btn btn-secondary btn-sm loc-shortcut-btn" data-lat="12.9352" data-lng="77.6245" data-addr="80 Feet Rd, Koramangala">Koramangala</button>
+            <button type="button" class="btn btn-secondary btn-sm loc-shortcut-btn" data-lat="12.9116" data-lng="77.6389" data-addr="Sector 1, HSR Layout">HSR Layout</button>
+            <button type="button" class="btn btn-secondary btn-sm loc-shortcut-btn" data-lat="12.9738" data-lng="77.6119" data-addr="MG Road, Central BLR">MG Road</button>
+            <button type="button" class="btn btn-secondary btn-sm loc-shortcut-btn" data-lat="12.9863" data-lng="77.7342" data-addr="ITPL Main Rd, Whitefield">Whitefield</button>
+          </div>
+        </div>
+
+        <!-- Leaflet Coordinate Picker Map -->
+        <div id="pickerMap" style="width: 100%; height: 350px; border-radius: 10px; margin-bottom: 1.25rem; border: 1px solid var(--border-subtle);"></div>
+
+        <!-- Coordinates & Address Grid -->
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem;" class="form-row-2">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="issueAddress">Street Address / Landmark</label>
+            <input type="text" id="issueAddress" name="address" class="form-input" placeholder="e.g. 100 Feet Road, opposite Metro Pillar 84" required>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="issueLat">Latitude</label>
+            <input type="text" id="issueLat" name="latitude" class="form-input font-mono" value="12.9716" readonly style="background: rgba(8, 14, 27, 0.9);">
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="issueLng">Longitude</label>
+            <input type="text" id="issueLng" name="longitude" class="form-input font-mono" value="77.5946" readonly style="background: rgba(8, 14, 27, 0.9);">
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Citizen Contact Card -->
+      <div class="glass-card" style="margin-top: 1.5rem; padding: 1.25rem 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h4 style="font-size: 1rem;">4. Citizen Contact (Optional)</h4>
+          <span style="font-size: 0.75rem; color: var(--text-muted);">Receive status SMS/Email notifications</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="form-row-2">
+          <div class="form-group" style="margin-bottom: 0;">
+            <input type="text" name="citizen_name" class="form-input" placeholder="Your Name (or leave blank for Anonymous)">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <input type="text" name="citizen_contact" class="form-input" placeholder="Email or Phone Number">
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Submission Action Bar -->
+      <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem; align-items: center;">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" id="btnSubmitReport" class="btn btn-primary" style="padding: 0.85rem 2rem; font-size: 1.05rem;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span id="submitBtnText">Submit Complaint</span>
+        </button>
+      </div>
+    </form>
+
+  </div>
+</section>
+
+<!-- ==========================================================================
+     SUCCESS MODAL (WITH TRACKING TICKET ID)
+     ========================================================================== -->
+<div id="successModal" class="modal-backdrop">
+  <div class="modal-content" style="max-width: 500px; text-align: center; padding: 2.25rem 2rem;">
+    <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(0, 242, 254, 0.15); border: 1px solid var(--cyan-neon); margin: 0 auto 1.25rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px var(--cyan-glow);">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-neon)" stroke-width="2.5">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+
+    <h2 style="font-size: 1.6rem; margin-bottom: 0.5rem;">Complaint Registered!</h2>
+    <p style="font-size: 0.9rem; margin-bottom: 1.5rem;">
+      Your infrastructure hazard report has been logged and transmitted to the municipal dispatch desk.
+    </p>
+
+    <!-- Ticket Box -->
+    <div style="background: rgba(11, 19, 36, 0.9); border: 1px dashed var(--cyan-400); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.75rem;">
+      <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 0.4rem;">
+        Municipal Tracking Ticket
+      </div>
+      <div id="modalTicketId" class="font-mono" style="font-size: 1.75rem; font-weight: 800; color: var(--cyan-neon); letter-spacing: 0.05em;">
+        CVX-BLR-0000
+      </div>
+      <button type="button" id="btnCopyTicket" class="btn btn-secondary btn-sm" style="margin-top: 0.75rem;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span>Copy Ticket ID</span>
+      </button>
+    </div>
+
+    <div style="display: flex; gap: 0.75rem; justify-content: center;">
+      <a href="{{ url_for('report_page') }}" class="btn btn-secondary">Report Another</a>
+      <a id="modalTrackLink" href="{{ url_for('dashboard_page') }}" class="btn btn-primary">Track Progress &rarr;</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/report.js') }}"></script>
+{% endblock %}

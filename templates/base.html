@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CivicFix AI — Next-Gen Civic Infrastructure Intelligence{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet GIS Mapping CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- Core Theme Styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Floating Glassmorphic Navigation Bar -->
+  <header class="site-navbar">
+    <div class="container nav-container">
+      <a href="{{ url_for('index') }}" class="brand-logo">
+        <div class="brand-icon-wrapper">
+          <div class="brand-pulse"></div>
+          <!-- Hexagonal Radar Icon -->
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <span class="brand-text">CivicFix <span style="font-weight: 300;">AI</span></span>
+        <span class="brand-badge">BLR</span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav>
+        <ul class="nav-links">
+          <li>
+            <a href="{{ url_for('index') }}" class="nav-link {% if active_page == 'index' %}active{% endif %}">Home</a>
+          </li>
+          <li>
+            <a href="{{ url_for('report_page') }}" class="nav-link {% if active_page == 'report' %}active{% endif %}">Report Hazard</a>
+          </li>
+          <li>
+            <a href="{{ url_for('dashboard_page') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Track Status</a>
+          </li>
+          <li>
+            <a href="{{ url_for('admin_page') }}" class="nav-link {% if active_page == 'admin' %}active{% endif %}">Admin Portal</a>
+          </li>
+          <li>
+            <a href="{{ url_for('analytics_page') }}" class="nav-link {% if active_page == 'analytics' %}active{% endif %}">City Analytics</a>
+          </li>
+          <li>
+            <a href="{{ url_for('report_page') }}" class="nav-cta-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+              <span>Quick Report</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Body Content -->
+  <main style="flex: 1 0 auto;">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Futuristic Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-weight: 800; color: #fff; font-size: 1.15rem;">CivicFix AI</span>
+            <span class="badge badge-low" style="font-size: 0.65rem;">BBMP Smart City Engine</span>
+          </div>
+          <p>Autonomous AI infrastructure diagnosis and public works dispatch platform.</p>
+        </div>
+        <ul class="footer-nav">
+          <li><a href="{{ url_for('index') }}">Home</a></li>
+          <li><a href="{{ url_for('report_page') }}">Report Hazard</a></li>
+          <li><a href="{{ url_for('dashboard_page') }}">Track Issue</a></li>
+          <li><a href="{{ url_for('admin_page') }}">Admin Triage</a></li>
+          <li><a href="{{ url_for('analytics_page') }}">Analytics</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 CivicFix AI &bull; Bangalore Metropolitan Infrastructure Grid.</div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+          <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
+            <span class="badge-dot" style="background: var(--cyan-neon); box-shadow: 0 0 6px var(--cyan-neon);"></span>
+            <span>Vision Engine: Online</span>
+          </span>
+          <span>Powered by Flask &amp; Leaflet</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container"></div>
+
+  <!-- Leaflet GIS Script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Global App JS -->
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}Citizen Tracking Dashboard — CivicFix AI{% endblock %}
+
+{% block content %}
+<section style="padding: 3rem 0 4.5rem;">
+  <div class="container">
+
+    <!-- Dashboard Header & Search -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1.5rem;">
+      <div>
+        <div class="badge badge-low" style="margin-bottom: 0.5rem;">Citizen Transparency Portal</div>
+        <h1>Track Issue Status</h1>
+        <p style="margin-top: 0.25rem;">Monitor real-time inspection, repair crew assignment, and closure proof.</p>
+      </div>
+
+      <!-- Ticket Search Form -->
+      <form action="{{ url_for('dashboard_page') }}" method="GET" style="display: flex; gap: 0.5rem; min-width: 320px;">
+        <input type="text" name="ticket" class="form-input font-mono" placeholder="Enter Ticket (e.g. CVX-BLR-1001)" value="{{ current_ticket_id }}" required style="text-transform: uppercase;">
+        <button type="submit" class="btn btn-primary" style="padding: 0 1.25rem;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    {% if selected_issue %}
+    <!-- ==========================================================================
+         ACTIVE TICKET INSPECTOR & STEPPER PIPELINE
+         ========================================================================== -->
+    <div class="glass-card" style="margin-bottom: 2.5rem; border-color: rgba(0, 242, 254, 0.3);">
+      
+      <!-- Ticket Header Info -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+            <span class="font-mono" style="font-size: 1.35rem; font-weight: 800; color: var(--cyan-neon);">
+              {{ selected_issue.ticket_id }}
+            </span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="copyToClipboard('{{ selected_issue.ticket_id }}', 'Ticket ID')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <h2 style="font-size: 1.6rem;">{{ selected_issue.title }}</h2>
+          <p style="font-size: 0.9rem; margin-top: 0.3rem;">
+            Reported in: <strong style="color: #fff;">{{ selected_issue.address }}</strong>
+          </p>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+          <span class="badge badge-{{ selected_issue.severity.lower() }}">{{ selected_issue.severity }} Urgency</span>
+          <span class="status-pill status-{{ selected_issue.status.lower().replace(' ', '-') }}">
+            <span class="badge-dot" style="background: currentColor;"></span>
+            {{ selected_issue.status }}
+          </span>
+        </div>
+      </div>
+
+      <!-- 4-Stage Visual Progress Stepper -->
+      <div class="stepper-container">
+        <!-- Connecting Track Line -->
+        <div class="stepper-track">
+          {% set step_percent = 0 %}
+          {% if selected_issue.status == 'Submitted' %}{% set step_percent = 10 %}
+          {% elif selected_issue.status == 'Under Review' %}{% set step_percent = 40 %}
+          {% elif selected_issue.status == 'In Progress' %}{% set step_percent = 70 %}
+          {% elif selected_issue.status == 'Resolved' %}{% set step_percent = 100 %}
+          {% endif %}
+          <div class="stepper-track-fill" style="width: {{ step_percent }}%;"></div>
+        </div>
+
+        <!-- Step 1: Submitted -->
+        <div class="step-node {% if selected_issue.status in ['Submitted', 'Under Review', 'In Progress', 'Resolved'] %}completed{% endif %}">
+          <div class="step-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="step-label">Submitted</div>
+        </div>
+
+        <!-- Step 2: Under Review -->
+        <div class="step-node {% if selected_issue.status in ['Under Review', 'In Progress', 'Resolved'] %}completed{% elif selected_issue.status == 'Submitted' %}active{% endif %}">
+          <div class="step-circle">
+            {% if selected_issue.status in ['Under Review', 'In Progress', 'Resolved'] %}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            {% else %}2{% endif %}
+          </div>
+          <div class="step-label">Inspection</div>
+        </div>
+
+        <!-- Step 3: In Progress -->
+        <div class="step-node {% if selected_issue.status in ['In Progress', 'Resolved'] %}completed{% elif selected_issue.status == 'Under Review' %}active{% endif %}">
+          <div class="step-circle">
+            {% if selected_issue.status in ['In Progress', 'Resolved'] %}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            {% else %}3{% endif %}
+          </div>
+          <div class="step-label">Crew Assigned</div>
+        </div>
+
+        <!-- Step 4: Resolved -->
+        <div class="step-node {% if selected_issue.status == 'Resolved' %}completed{% elif selected_issue.status == 'In Progress' %}active{% endif %}">
+          <div class="step-circle">
+            {% if selected_issue.status == 'Resolved' %}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            {% else %}4{% endif %}
+          </div>
+          <div class="step-label">Resolved</div>
+        </div>
+      </div>
+
+      <!-- Details Split Layout: Left Media & GIS / Right Timeline & AI -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;" class="form-row-2">
+        
+        <!-- Left: Image & Mini Map -->
+        <div>
+          <div style="border-radius: 12px; overflow: hidden; margin-bottom: 1.25rem; border: 1px solid var(--border-subtle); max-height: 260px;">
+            <img src="{{ url_for('static', filename='uploads/' + selected_issue.image_filename) if selected_issue.image_filename else url_for('static', filename='uploads/pothole_indiranagar.jpg') }}" alt="Defect Photo" style="width: 100%; height: 260px; object-fit: cover; display: block;">
+          </div>
+
+          <!-- Mini Location Map -->
+          <div style="margin-bottom: 0.5rem;">
+            <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-primary);">Geotagged Location</div>
+            <div id="inspectorMap" style="width: 100%; height: 200px; border-radius: 10px; border: 1px solid var(--border-subtle);"></div>
+          </div>
+        </div>
+
+        <!-- Right: Diagnostic Details & Activity Log -->
+        <div>
+          <!-- AI Diagnostic Box -->
+          <div style="background: rgba(11, 19, 36, 0.8); border: 1px solid rgba(0, 242, 254, 0.25); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--cyan-neon);">AI Diagnostic Analysis</span>
+              <span class="badge badge-low" style="font-size: 0.7rem;">Confidence {{ (selected_issue.ai_confidence * 100)|round|int }}%</span>
+            </div>
+            <p style="font-size: 0.88rem; color: #fff; line-height: 1.6; margin-bottom: 0.75rem;">
+              {{ selected_issue.ai_summary or selected_issue.description }}
+            </p>
+            <div style="font-size: 0.78rem; color: var(--text-secondary);">
+              <strong>Assigned Department:</strong> <span style="color: var(--cyan-400);">{{ selected_issue.ai_department or 'BBMP Road Maintenance' }}</span>
+            </div>
+          </div>
+
+          <!-- Official Activity Audit Log Timeline -->
+          <h4 style="margin-bottom: 1rem; font-size: 1.05rem;">Status History &amp; Field Notes</h4>
+          
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for log in selected_issue.timeline %}
+            <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
+              <div style="width: 10px; height: 10px; border-radius: 50%; background: var(--cyan-neon); margin-top: 6px; box-shadow: 0 0 8px var(--cyan-neon); flex-shrink: 0;"></div>
+              <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.05); padding: 0.75rem 1rem; border-radius: 8px; width: 100%;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem; font-size: 0.78rem;">
+                  <strong style="color: var(--cyan-400);">{{ log.status }}</strong>
+                  <span class="font-mono" style="color: var(--text-muted);">{{ log.timestamp }}</span>
+                </div>
+                <div style="font-size: 0.85rem; color: #e2e8f0; margin-bottom: 0.2rem;">{{ log.notes }}</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">By: {{ log.updated_by }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+    {% endif %}
+
+    <!-- ==========================================================================
+         RECENT MUNICIPAL INCIDENTS FEED
+         ========================================================================== -->
+    <div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2>Community Infrastructure Reports</h2>
+          <p style="margin-top: 0.2rem; font-size: 0.9rem;">Browse public tickets logged by fellow citizens across Bangalore.</p>
+        </div>
+
+        <div style="display: flex; gap: 0.4rem;">
+          <a href="{{ url_for('dashboard_page') }}" class="btn btn-secondary btn-sm">All Reports</a>
+          <a href="{{ url_for('report_page') }}" class="btn btn-primary btn-sm">+ Report New</a>
+        </div>
+      </div>
+
+      <!-- Grid of Incident Cards -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;">
+        {% for issue in all_issues %}
+        <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <span class="font-mono" style="font-size: 0.85rem; font-weight: 700; color: var(--cyan-neon);">
+                {{ issue.ticket_id }}
+              </span>
+              <span class="status-pill status-{{ issue.status.lower().replace(' ', '-') }}">
+                {{ issue.status }}
+              </span>
+            </div>
+
+            <div style="border-radius: 8px; overflow: hidden; margin-bottom: 0.75rem; height: 140px;">
+              <img src="{{ url_for('static', filename='uploads/' + issue.image_filename) if issue.image_filename else url_for('static', filename='uploads/pothole_indiranagar.jpg') }}" alt="{{ issue.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+
+            <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">{{ issue.title }}</h4>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -2px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              {{ issue.address }}
+            </p>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 0.75rem; margin-top: 0.5rem;">
+            <span class="badge badge-{{ issue.severity.lower() }}">{{ issue.severity }}</span>
+            <a href="{{ url_for('dashboard_page', ticket=issue.ticket_id) }}" class="btn btn-outline-cyan btn-sm">
+              Inspect &rarr;
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if selected_issue %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const inspectorMapElem = document.getElementById('inspectorMap');
+  if (inspectorMapElem) {
+    const lat = {{ selected_issue.latitude }};
+    const lng = {{ selected_issue.longitude }};
+    
+    const inspMap = L.map('inspectorMap', {
+      zoomControl: false,
+      scrollWheelZoom: false
+    }).setView([lat, lng], 14);
+
+    getFuturisticMapLayer().addTo(inspMap);
+
+    // Glowing cyan marker
+    const markerIcon = L.divIcon({
+      className: 'custom-leaflet-pin',
+      html: `
+        <div style="
+          width: 18px;
+          height: 18px;
+          background-color: #00f2fe;
+          border: 2px solid #ffffff;
+          border-radius: 50%;
+          box-shadow: 0 0 15px #00f2fe;
+        "></div>
+      `,
+      iconSize: [20, 20],
+      iconAnchor: [10, 10]
+    });
+
+    L.marker([lat, lng], { icon: markerIcon }).addTo(inspMap)
+      .bindPopup("<strong>{{ selected_issue.title }}</strong><br>{{ selected_issue.address }}")
+      .openPopup();
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

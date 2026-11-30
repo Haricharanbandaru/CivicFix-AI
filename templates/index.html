@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}CivicFix AI — Next-Gen Public Infrastructure Intelligence{% endblock %}
+
+{% block content %}
+<!-- ==========================================================================
+     HERO SECTION
+     ========================================================================== -->
+<section style="padding: 4.5rem 0 3rem; position: relative;">
+  <div class="container">
+    <div class="hero-grid" style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 3.5rem; align-items: center;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.85rem; border-radius: 30px; background: rgba(0, 242, 254, 0.08); border: 1px solid rgba(0, 242, 254, 0.25); margin-bottom: 1.5rem;">
+          <span class="ai-radar-icon"></span>
+          <span style="font-size: 0.78rem; font-weight: 700; color: var(--cyan-neon); letter-spacing: 0.05em; text-transform: uppercase;">
+            Bangalore Municipal AI Grid &bull; Live
+          </span>
+        </div>
+
+        <h1 style="margin-bottom: 1.25rem;">
+          Fixing City Streets with <br>
+          <span class="gradient-text">AI Vision &amp; GIS Precision</span>
+        </h1>
+
+        <p style="font-size: 1.15rem; line-height: 1.7; margin-bottom: 2rem; color: var(--text-secondary); max-width: 580px;">
+          Report potholes, leaking water mains, dark streetlights, and garbage dumps in seconds. Our AI inspects damage, computes risk scores, and routes directly to BBMP &amp; BWSSB repair crews.
+        </p>
+
+        <div class="hero-cta-group" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+          <a href="{{ url_for('report_page') }}" class="btn btn-primary" style="padding: 0.85rem 1.75rem; font-size: 1.05rem;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>Report a Hazard</span>
+          </a>
+
+          <a href="#live-map-section" class="btn btn-secondary" style="padding: 0.85rem 1.5rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-neon)" stroke-width="2">
+              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+              <line x1="8" y1="2" x2="8" y2="18"></line>
+              <line x1="16" y1="6" x2="16" y2="22"></line>
+            </svg>
+            <span>Explore Live Map</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Ticket Status HUD Card -->
+      <div>
+        <div class="glass-card" style="border-color: rgba(0, 242, 254, 0.25); background: rgba(14, 23, 44, 0.85);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="badge-dot" style="background: var(--cyan-neon); box-shadow: 0 0 8px var(--cyan-neon);"></span>
+              <span style="font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em;">Track Complaint</span>
+            </div>
+            <span class="badge badge-low">Instant Search</span>
+          </div>
+
+          <p style="font-size: 0.85rem; margin-bottom: 1.25rem;">
+            Have a tracking code? Check real-time inspection, team dispatch, and repair proof photos.
+          </p>
+
+          <form action="{{ url_for('dashboard_page') }}" method="GET" style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem;">
+            <input type="text" name="ticket" class="form-input font-mono" placeholder="e.g. CVX-BLR-1001" required style="text-transform: uppercase;">
+            <button type="submit" class="btn btn-primary" style="padding: 0 1.25rem;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </button>
+          </form>
+
+          <div style="border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 1rem;">
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem;">Quick Demo Tickets:</div>
+            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+              <a href="{{ url_for('dashboard_page', ticket='CVX-BLR-1001') }}" class="badge badge-high font-mono" style="text-decoration: none;">CVX-BLR-1001</a>
+              <a href="{{ url_for('dashboard_page', ticket='CVX-BLR-1002') }}" class="badge badge-critical font-mono" style="text-decoration: none;">CVX-BLR-1002</a>
+              <a href="{{ url_for('dashboard_page', ticket='CVX-BLR-1004') }}" class="badge badge-low font-mono" style="text-decoration: none;">CVX-BLR-1004</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     MUNICIPAL TELEMETRY HUD (METRICS)
+     ========================================================================== -->
+<section style="padding: 2rem 0; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); background: rgba(8, 14, 27, 0.6);">
+  <div class="container">
+    <div class="hud-stats-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem;">
+      <div class="glass-card" style="padding: 1.25rem;">
+        <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">Total Incidents Logged</div>
+        <div class="font-mono" style="font-size: 2.25rem; font-weight: 800; color: #fff; margin: 0.35rem 0;">{{ analytics.total }}</div>
+        <div style="font-size: 0.75rem; color: var(--cyan-400); display: flex; align-items: center; gap: 0.3rem;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+          Active across 8 BBMP Zones
+        </div>
+      </div>
+
+      <div class="glass-card" style="padding: 1.25rem;">
+        <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">Resolution Rate</div>
+        <div class="font-mono" style="font-size: 2.25rem; font-weight: 800; color: #34d399; margin: 0.35rem 0;">{{ analytics.resolution_rate }}%</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ analytics.resolved }} issues fully repaired</div>
+      </div>
+
+      <div class="glass-card" style="padding: 1.25rem;">
+        <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">Active Crew Work Orders</div>
+        <div class="font-mono" style="font-size: 2.25rem; font-weight: 800; color: var(--cyan-neon); margin: 0.35rem 0;">{{ analytics.in_progress }}</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted);">Teams dispatched on ground</div>
+      </div>
+
+      <div class="glass-card" style="padding: 1.25rem;">
+        <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;">Average Turnaround</div>
+        <div class="font-mono" style="font-size: 2.25rem; font-weight: 800; color: #f59e0b; margin: 0.35rem 0;">28.4 <span style="font-size: 1rem; font-weight: 500;">hrs</span></div>
+        <div style="font-size: 0.75rem; color: var(--text-muted);">From report to verification</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     LIVE BANGALORE INCIDENT MAP
+     ========================================================================== -->
+<section id="live-map-section" style="padding: 4.5rem 0;">
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <div class="badge badge-low" style="margin-bottom: 0.5rem;">Real-Time GIS Feed</div>
+        <h2>Bangalore Live Incident Radar</h2>
+        <p style="margin-top: 0.25rem;">Interactive geospatial view of active civic hazards, repair crews, and resolved work orders.</p>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Status Legend:</span>
+        <span class="badge badge-critical">Critical</span>
+        <span class="badge badge-high">High</span>
+        <span class="badge badge-medium">Medium</span>
+        <span class="badge badge-low">Resolved</span>
+      </div>
+    </div>
+
+    <!-- Map Container -->
+    <div class="glass-card" style="padding: 0.75rem; border-color: rgba(56, 189, 248, 0.3);">
+      <div id="liveMap" style="width: 100%; height: 500px; border-radius: 10px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     HOW IT WORKS (WORKFLOW SHOWCASE)
+     ========================================================================== -->
+<section style="padding: 3.5rem 0 4.5rem; background: rgba(11, 19, 36, 0.4); border-top: 1px solid var(--border-subtle);">
+  <div class="container">
+    <div style="text-align: center; max-width: 650px; margin: 0 auto 3.5rem;">
+      <div class="badge badge-low" style="margin-bottom: 0.75rem;">AI-Driven Autonomous Pipeline</div>
+      <h2>How CivicFix AI Works</h2>
+      <p style="margin-top: 0.5rem;">From photograph capture to municipal road repair in four seamless steps.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.75rem;">
+      <div class="glass-card">
+        <div style="font-size: 2rem; color: var(--cyan-neon); margin-bottom: 1rem; font-weight: 800;" class="font-mono">01</div>
+        <h4 style="margin-bottom: 0.6rem;">Capture &amp; Geotag</h4>
+        <p style="font-size: 0.88rem;">Citizen snaps a picture of road damage, streetlight outage, or sewage hazard with mobile browser GPS.</p>
+      </div>
+
+      <div class="glass-card">
+        <div style="font-size: 2rem; color: var(--cyan-neon); margin-bottom: 1rem; font-weight: 800;" class="font-mono">02</div>
+        <h4 style="margin-bottom: 0.6rem;">Gemini AI Vision Audit</h4>
+        <p style="font-size: 0.88rem;">Multimodal AI identifies the exact hazard type, estimates severity impact, and synthesizes an executive summary.</p>
+      </div>
+
+      <div class="glass-card">
+        <div style="font-size: 2rem; color: var(--cyan-neon); margin-bottom: 1rem; font-weight: 800;" class="font-mono">03</div>
+        <h4 style="margin-bottom: 0.6rem;">Automated Dispatch</h4>
+        <p style="font-size: 0.88rem;">Instantly routed to the designated municipal wing (BBMP Roads, BWSSB Water, BESCOM Electrical) with priority weighting.</p>
+      </div>
+
+      <div class="glass-card">
+        <div style="font-size: 2rem; color: var(--cyan-neon); margin-bottom: 1rem; font-weight: 800;" class="font-mono">04</div>
+        <h4 style="margin-bottom: 0.6rem;">Verified Closure</h4>
+        <p style="font-size: 0.88rem;">Citizens track the repair lifecycle live via their tracking ticket code with audit logs at each stage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Initialize Leaflet Map centered on Bangalore
+  const blrCoords = [12.9716, 77.5946];
+  const map = L.map('liveMap', {
+    zoomControl: true,
+    scrollWheelZoom: false
+  }).setView(blrCoords, 12);
+
+  // Add futuristic dark tile layer
+  getFuturisticMapLayer().addTo(map);
+
+  // Fetch all issues from API and place markers
+  fetch('/api/issues')
+    .then(res => res.json())
+    .then(data => {
+      const issues = data.issues || [];
+
+      issues.forEach(issue => {
+        // Marker color by severity/status
+        let markerColor = '#00f2fe';
+        if (issue.status === 'Resolved') markerColor = '#10b981';
+        else if (issue.severity === 'Critical') markerColor = '#ef4444';
+        else if (issue.severity === 'High') markerColor = '#f97316';
+        else if (issue.severity === 'Medium') markerColor = '#f59e0b';
+
+        // Custom pulsating marker icon
+        const customIcon = L.divIcon({
+          className: 'custom-leaflet-pin',
+          html: `
+            <div style="
+              width: 18px;
+              height: 18px;
+              background-color: ${markerColor};
+              border: 2px solid #ffffff;
+              border-radius: 50%;
+              box-shadow: 0 0 12px ${markerColor};
+            "></div>
+          `,
+          iconSize: [20, 20],
+          iconAnchor: [10, 10]
+        });
+
+        const marker = L.marker([issue.latitude, issue.longitude], { icon: customIcon }).addTo(map);
+
+        // Marker Popup Content
+        const popupContent = `
+          <div style="min-width: 220px; font-family: inherit;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #00f2fe; font-weight: 700;">${issue.ticket_id}</span>
+              <span style="font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.1); color: #fff;">${issue.status}</span>
+            </div>
+            <strong style="font-size: 0.88rem; color: #fff; display: block; margin-bottom: 0.3rem;">${issue.title}</strong>
+            <p style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 0.6rem;">${issue.address}</p>
+            <a href="/dashboard?ticket=${issue.ticket_id}" style="display: inline-block; font-size: 0.75rem; color: #00f2fe; font-weight: 600; text-decoration: none;">Track Progress &rarr;</a>
+          </div>
+        `;
+        marker.bindPopup(popupContent);
+      });
+    })
+    .catch(err => {
+      console.error("Failed to load map incidents:", err);
+    });
+});
+</script>
+{% endblock %}
